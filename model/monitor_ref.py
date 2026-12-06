@@ -1,4 +1,4 @@
-"""Integer reference. A new instance starts a clean PTT session."""
+"""Integer reference. A new instance starts a clean acquisition interval."""
 def sat(v, n):
     return max(-(1 << (n-1)), min((1 << (n-1))-1, v))
 

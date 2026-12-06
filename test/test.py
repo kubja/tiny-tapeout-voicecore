@@ -79,7 +79,7 @@ class Pins:
         return result
 
 @cocotb.test(timeout_time=250, timeout_unit="ms")
-async def privacy(d):
+async def gate_invariants(d):
     p=Pins(d)
     clock=Clock(d.clk,62500,unit='ps')
     clock.start()

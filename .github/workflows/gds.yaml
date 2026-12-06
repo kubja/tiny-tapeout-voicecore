@@ -13,10 +13,40 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Build GDS
-        uses: TinyTapeout/tt-gds-action@ttgf26c
+      - name: Verify the signed-off inputs and physical views
+        run: |
+          sha256sum --check physical/SHA256SUMS
+          python3 tools/check_layout.py physical/metrics.json
+
+      - name: Package the verified GF180 layout
+        uses: TinyTapeout/tt-gds-action/custom_gds@ttgf26c
         with:
           pdk: gf180mcuD
+          top_module: tt_um_i2s_monitor
+          gds_path: physical/tt_um_i2s_monitor.gds
+          lef_path: physical/tt_um_i2s_monitor.lef
+          verilog_path: physical/tt_um_i2s_monitor.pnl.v
+          tools-ref: 53ac72e47ea11d042505263ca35e0a7683d12a86
+
+      # The custom-GDS action writes the PDK name only. Gate-level simulation
+      # also needs the exact open_pdks revision used to produce the layout.
+      - name: Attach hardening metadata to the submission artifact
+        run: |
+          cp physical/pdk.json tt_submission/pdk.json
+          mkdir -p tt_submission/stats
+          cp physical/metrics.csv tt_submission/stats/metrics.csv
+          cp reports/final-synthesis.rpt tt_submission/stats/synthesis-stats.txt
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tt_submission
+          overwrite: true
+          path: |
+            src/*
+            docs/*
+            tt_submission/*
+            info.yaml
+            LICENSE
 
   precheck:
     needs: gds
@@ -38,6 +68,7 @@ jobs:
         uses: TinyTapeout/tt-gds-action/gl_test@ttgf26c
 
   viewer:
+    # The desktop and standalone viewers also work without a Pages site.
     if: github.event.repository.has_pages
     needs: gds
     runs-on: ubuntu-24.04

@@ -1,4 +1,4 @@
-module privacy(input clk,raw_ok,bclk,ws,sd,channel);
+module gate_invariants(input clk,raw_ok,bclk,ws,sd,channel);
     wire irq,permit,valid,error;
     wire [15:0] pcm;
     acquisition #(.DEBOUNCE(5),.WARMUP(2)) rx(clk,raw_ok,bclk,ws,sd,channel,

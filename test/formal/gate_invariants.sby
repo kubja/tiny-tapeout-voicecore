@@ -1,0 +1,11 @@
+[options]
+mode bmc
+depth 96
+[engines]
+abc bmc3
+[script]
+read -formal acquisition.v gate_invariants.v
+prep -top gate_invariants
+[files]
+../../src/acquisition.v
+gate_invariants.v
